@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Vision | Advanced Inference Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Load ONNX Runtime Web for Edge Inference -->
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <main class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-brain"></i>
+                <h1>Neural Vision</h1>
+            </div>
+            <p class="subtitle">Self-Pruning Network Inference Engine</p>
+            
+            <div id="model-status-alert" class="alert warning">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>Initializing Edge AI Engine... Downloading models (42MB)</span>
+            </div>
+        </header>
+
+        <!-- Pruning Pressure Control -->
+        <section class="control-panel">
+            <div class="control-header">
+                <h3><i class="fa-solid fa-sliders"></i> Pruning Pressure</h3>
+                <span id="slider-label" class="badge medium">Medium ($\lambda=0.01$)</span>
+            </div>
+            <input type="range" id="pruning-slider" min="0" max="2" value="1" step="1" class="slider">
+            <div class="slider-ticks">
+                <span>Dense (Accurate)</span>
+                <span>Balanced</span>
+                <span>Sparse (Pruned)</span>
+            </div>
+        </section>
+
+        <section class="interaction-area">
+            <!-- Tabs for Upload vs Camera -->
+            <div class="tabs">
+                <button class="tab-btn active" data-target="upload-section">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload
+                </button>
+                <button class="tab-btn" data-target="camera-section">
+                    <i class="fa-solid fa-camera"></i> Camera
+                </button>
+            </div>
+
+            <!-- Upload Section -->
+            <div id="upload-section" class="input-section active">
+                <div class="drop-zone" id="drop-zone">
+                    <input type="file" id="file-input" accept="image/png, image/jpeg, image/jpg" hidden>
+                    <div class="drop-zone-content">
+                        <i class="fa-regular fa-image upload-icon"></i>
+                        <h3>Drag & Drop your image here</h3>
+                        <p>or click to browse files</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera Section -->
+            <div id="camera-section" class="input-section">
+                <div class="camera-container">
+                    <video id="camera-feed" autoplay playsinline></video>
+                    <div class="camera-overlay">
+                        <div class="target-box"></div>
+                    </div>
+                </div>
+                <div class="camera-controls">
+                    <button id="capture-btn" class="primary-btn">
+                        <i class="fa-solid fa-camera-retro"></i> Capture Frame
+                    </button>
+                    <div class="toggle-container">
+                        <label class="switch">
+                            <input type="checkbox" id="realtime-toggle">
+                            <span class="slider-toggle round"></span>
+                        </label>
+                        <span class="toggle-label">Real-Time Inference</span>
+                    </div>
+                </div>
+                <canvas id="camera-canvas" hidden></canvas>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <p>Running Neural Network...</p>
+        </div>
+
+        <!-- Results Section -->
+        <section id="results-section" class="results-section hidden">
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <h3>Network X-Ray</h3>
+                    <div class="view-toggles">
+                        <button id="btn-view-original" class="view-btn active">Original</button>
+                        <button id="btn-view-heatmap" class="view-btn">Heatmap</button>
+                    </div>
+                </div>
+                <div class="preview-container">
+                    <img id="image-preview" src="" alt="Original">
+                    <img id="heatmap-preview" src="" alt="Saliency Heatmap" class="hidden">
+                </div>
+                
+                <!-- Sparsity Meter -->
+                <div class="sparsity-meter-container">
+                    <div class="meter-header">
+                        <span>Active Connections</span>
+                        <span id="active-percentage">100%</span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="active-bar" class="meter-bar"></div>
+                    </div>
+                    <p class="meter-subtext">Network pruned <span id="pruned-percentage">0%</span> of its weights.</p>
+                </div>
+            </div>
+            
+            <div class="predictions-panel">
+                <h2>Analysis Results</h2>
+                <div id="predictions-list" class="predictions-list">
+                    <!-- Predictions injected via JS -->
+                </div>
+                
+                <button id="reset-btn" class="secondary-btn w-100">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Analyze Another
+                </button>
+            </div>
+        </section>
+        
+        <!-- History Gallery -->
+        <section class="gallery-section">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Session History</h3>
+            <div id="history-gallery" class="gallery-scroll">
+                <p class="empty-gallery">No images analyzed yet.</p>
+            </div>
+        </section>
+        
+        <!-- Hidden Canvas for Preprocessing -->
+        <canvas id="preprocess-canvas" width="32" height="32" style="display: none;"></canvas>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

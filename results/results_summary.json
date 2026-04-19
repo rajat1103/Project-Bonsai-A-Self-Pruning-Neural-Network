@@ -1,0 +1,17 @@
+[
+  {
+    "lambda": 0.001,
+    "test_accuracy_pct": 43.7,
+    "sparsity_pct": 0.0
+  },
+  {
+    "lambda": 0.01,
+    "test_accuracy_pct": 31.9,
+    "sparsity_pct": 0.0
+  },
+  {
+    "lambda": 0.05,
+    "test_accuracy_pct": 21.3,
+    "sparsity_pct": 99.996
+  }
+]
